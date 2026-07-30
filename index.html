@@ -36,13 +36,13 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
 
         .search-input {
             padding: 12px 20px;
             width: 80%;
-            max-width: 400px;
+            max-width: 450px;
             border: 2px solid #3498db;
             border-radius: 25px;
             font-size: 15px;
@@ -59,16 +59,19 @@
         /* --- Caja de Respuestas de la IA --- */
         .ai-response {
             font-size: 14px;
-            font-weight: bold;
-            color: #8e44ad;
+            font-weight: 600;
+            color: #4a148c;
             background-color: #f3e5f5;
-            padding: 8px 16px;
+            padding: 12px 20px;
             border-radius: 15px;
-            min-height: 35px;
+            max-width: 550px;
+            min-height: 45px;
             display: flex;
             align-items: center;
             justify-content: center;
+            text-align: center;
             transition: all 0.3s ease;
+            border: 1px solid #d1c4e9;
         }
 
         .gallery-container {
@@ -139,17 +142,16 @@
             background-color: #2ed573;
         }
 
-        /* --- Estilo Base para Animaciones Flotantes --- */
+        /* --- Animaciones Flotantes --- */
         .floating-element {
             position: fixed;
             bottom: -60px;
             pointer-events: none;
             z-index: 9999;
-            font-size: 30px;
+            font-size: 35px;
             animation: floatUp 3s linear forwards;
         }
 
-        /* Estilo para los Globos de la 'A' */
         .balloon {
             width: 35px;
             height: 45px;
@@ -186,8 +188,8 @@
         <p>Vou compartilhar conhecimentos sobre tecnologia e programação!</p>
         
         <div class="search-container">
-            <input type="text" id="search-input" class="search-input" placeholder="Digite algo (A=Balão, B=Bicho, Enter=Animal IA)...">
-            <div id="ai-box" class="ai-response">🤖 IA: Esperando você digitar algo...</div>
+            <input type="text" id="search-input" class="search-input" placeholder="Escribe letras y presiona ENTER para generar sus elementos del código...">
+            <div id="ai-box" class="ai-response">🤖 IA: Escribe texto y presiona ENTER para invocar los elementos asignados.</div>
         </div>
     </header>
 
@@ -231,9 +233,8 @@
     </main>
 
     <script>
-        // 1. Lógica dos Botões de Curtida
+        // 1. Lógica de Curtidas
         const botoesLike = document.querySelectorAll('.like-btn');
-
         botoesLike.forEach(function(botao) {
             botao.addEventListener('click', function() {
                 const spanContador = botao.querySelector('.like-count');
@@ -251,52 +252,102 @@
             });
         });
 
-        // 2. Map de Emojis por Letra (A-Z)
-        const mapaLetras = {
-            'a': 'balloon', // Especial: Globo CSS
-            'b': '🐛', 'c': '🚗', 'd': '💎', 'e': '⭐', 'f': '🔥',
-            'g': '🐱', 'h': '🛸', 'i': '🍦', 'j': '🎮', 'k': '🔑',
-            'l': '⚡', 'm': '🍄', 'n': '🎵', 'o': '🍊', 'p': '🍕',
-            'q': '🧀', 'r': '🚀', 's': '☀️', 't': '🌮', 'u': '🦄',
-            'v': '🌋', 'w': '🌊', 'x': '❌', 'y': '☯️', 'z': '⚡'
+        // 2. Definición exacta en el CÓDIGO de qué es cada letra de la A a la Z
+        const mapaCodigo = {
+            'a': { emoji: '🎈', nombre: 'Globo CSS' },
+            'b': { emoji: '🐛', nombre: 'Bicho' },
+            'c': { emoji: '🚗', nombre: 'Coche' },
+            'd': { emoji: '💎', nombre: 'Diamante' },
+            'e': { emoji: '⭐', nombre: 'Estrella' },
+            'f': { emoji: '🔥', nombre: 'Fuego' },
+            'g': { emoji: '🐱', nombre: 'Gato' },
+            'h': { emoji: '🛸', nombre: 'OVNI' },
+            'i': { emoji: '🍦', nombre: 'Helado' },
+            'j': { emoji: '🎮', nombre: 'Mando' },
+            'k': { emoji: '🔑', nombre: 'Llave' },
+            'l': { emoji: '⚡', nombre: 'Rayo' },
+            'm': { emoji: '🍄', nombre: 'Champiñón' },
+            'n': { emoji: '🎵', nombre: 'Nota Musical' },
+            'o': { emoji: '🍊', nombre: 'Naranja' },
+            'p': { emoji: '🍕', nombre: 'Pizza' },
+            'q': { emoji: '🧀', nombre: 'Queso' },
+            'r': { emoji: '🚀', nombre: 'Cohete' },
+            's': { emoji: '☀️', nombre: 'Sol' },
+            't': { emoji: '🌮', nombre: 'Taco' },
+            'u': { emoji: '🦄', nombre: 'Unicornio' },
+            'v': { emoji: '🌋', nombre: 'Volcán' },
+            'w': { emoji: '🌊', nombre: 'Ola' },
+            'x': { emoji: '❌', nombre: 'Cruz' },
+            'y': { emoji: '🪀', nombre: 'Yo-Yo' },
+            'z': { emoji: '⚡', nombre: 'Chispa' }
         };
-
-        const listaAnimais = ['🦁', '🐯', '🐘', '🦒', '🦊', '🦝', '🐼', '🦘', '🦥', '🦦'];
 
         const searchInput = document.getElementById('search-input');
         const aiBox = document.getElementById('ai-box');
 
-        // Detectar tecleo de letras y Enter
+        // Evento al escribir o presionar Enter
         searchInput.addEventListener('keydown', function(e) {
             const tecla = e.key.toLowerCase();
 
-            // Si presiona Enter -> La IA genera un animal
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const animalElegido = listaAnimais[Math.floor(Math.random() * listaAnimais.length)];
-                aiBox.textContent = `🤖 IA: ¡Analicé tu texto e invoqué a un ${animalElegido}!`;
-                crearElementoFlotante(animalElegido);
-                return;
+            // Al escribir una letra suelta:
+            if (mapaCodigo[tecla]) {
+                const elemento = mapaCodigo[tecla];
+                if (tecla === 'a') {
+                    criarBalao();
+                } else {
+                    crearElementoFlotante(elemento.emoji);
+                }
+                aiBox.textContent = `🤖 IA: La letra '${tecla.toUpperCase()}' es un(a) ${elemento.nombre} ${elemento.emoji}`;
             }
 
-            // Si presiona una letra -> Generar su efecto y respuesta de IA
-            if (mapaLetras[tecla]) {
-                const elemento = mapaLetras[tecla];
-                
-                if (tecla === 'a') {
-                    crearBalao();
-                    aiBox.textContent = "🤖 IA: Detecté la 'A' -> ¡Lanzando Globos!";
-                } else if (tecla === 'b') {
-                    crearElementoFlotante(elemento);
-                    aiBox.textContent = "🤖 IA: Detecté la 'B' -> ¡Apareció un Bicho! 🐛";
-                } else {
-                    crearElementoFlotante(elemento);
-                    aiBox.textContent = `🤖 IA: Detecté la '${tecla.toUpperCase()}' -> Creando ${elemento}`;
+            // Al presionar ENTER: La IA busca qué significa CADA letra en el código y lo genera
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const texto = searchInput.value.toLowerCase().trim();
+
+                if (texto.length === 0) {
+                    aiBox.textContent = "🤖 IA: Escribe algo primero.";
+                    return;
                 }
+
+                generarDesdeCodigo(texto);
             }
         });
 
-        // Crear Globo especial con CSS (para la 'A')
+        // Función que procesa el contenido exacto del código
+        function generarDesdeCodigo(texto) {
+            let objetosEncontrados = [];
+            let nombresEncontrados = [];
+
+            // Recorre cada letra del texto digitado
+            for (let char of texto) {
+                if (mapaCodigo[char] && !nombresEncontrados.includes(mapaCodigo[char].nombre)) {
+                    objetosEncontrados.push({ tecla: char, ...mapaCodigo[char] });
+                    nombresEncontrados.push(mapaCodigo[char].nombre);
+                }
+            }
+
+            if (objetosEncontrados.length > 0) {
+                // Hacer flotar todos los elementos asignados en el código
+                objetosEncontrados.forEach((item, index) => {
+                    setTimeout(() => {
+                        if (item.tecla === 'a') {
+                            criarBalao();
+                        } else {
+                            crearElementoFlotante(item.emoji);
+                        }
+                    }, index * 250);
+                });
+
+                // La IA reporta exactamente qué elementos del código combinaste
+                const resumen = objetosEncontrados.map(o => `${o.nombre} ${o.emoji}`).join(', ');
+                aiBox.textContent = `🤖 IA: Basándome en tu código, generé: ${resumen}`;
+            } else {
+                aiBox.textContent = "🤖 IA: No detecté letras asignadas en tu texto. ¡Prueba escribir letras de la A a la Z!";
+            }
+        }
+
+        // Crear Globo CSS para la 'A'
         function criarBalao() {
             const balao = document.createElement('div');
             balao.classList.add('floating-element', 'balloon');
@@ -306,11 +357,10 @@
             balao.style.left = (Math.random() * 85 + 5) + 'vw';
 
             document.body.appendChild(balao);
-
             setTimeout(() => { balao.remove(); }, 3000);
         }
 
-        // Crear cualquier Emoji Flotante (para B-Z y Enter)
+        // Crear Emoji Flotante
         function crearElementoFlotante(emoji) {
             const el = document.createElement('div');
             el.classList.add('floating-element');
@@ -318,7 +368,6 @@
             el.style.left = (Math.random() * 85 + 5) + 'vw';
 
             document.body.appendChild(el);
-
             setTimeout(() => { el.remove(); }, 3000);
         }
     </script>
