@@ -285,12 +285,18 @@
         const searchInput = document.getElementById('search-input');
         const aiBox = document.getElementById('ai-box');
 
+        // Variables para el objeto controlable con flechas
+        let objetoJugador = null;
+        let posx = window.innerWidth / 2;
+        let posy = window.innerHeight / 2;
+        const velocidad = 15;
+
         // Evento al escribir o presionar Enter
         searchInput.addEventListener('keydown', function(e) {
             const tecla = e.key.toLowerCase();
 
             // Al escribir una letra suelta:
-            if (mapaCodigo[tecla]) {
+            if (mapaCodigo[tecla] && e.key !== 'Enter') {
                 const elemento = mapaCodigo[tecla];
                 if (tecla === 'a') {
                     criarBalao();
@@ -300,7 +306,7 @@
                 aiBox.textContent = `🤖 IA: La letra '${tecla.toUpperCase()}' es un(a) ${elemento.nombre} ${elemento.emoji}`;
             }
 
-            // Al presionar ENTER: La IA busca qué significa CADA letra en el código y lo genera
+            // Al presionar ENTER: Muestra elementos + abre pestaña nueva para crear objeto interactivo
             if (e.key === 'Enter') {
                 e.preventDefault();
                 const texto = searchInput.value.toLowerCase().trim();
@@ -310,16 +316,19 @@
                     return;
                 }
 
+                // Genera la animación flotante de tus letras asignadas como antes
                 generarDesdeCodigo(texto);
+
+                // Abre una pestaña nueva con el Editor IA
+                abrirEditorIA(texto);
             }
         });
 
-        // Función que procesa el contenido exacto del código
+        // Función que procesa el contenido exacto del código (Original)
         function generarDesdeCodigo(texto) {
             let objetosEncontrados = [];
             let nombresEncontrados = [];
 
-            // Recorre cada letra del texto digitado
             for (let char of texto) {
                 if (mapaCodigo[char] && !nombresEncontrados.includes(mapaCodigo[char].nombre)) {
                     objetosEncontrados.push({ tecla: char, ...mapaCodigo[char] });
@@ -328,7 +337,6 @@
             }
 
             if (objetosEncontrados.length > 0) {
-                // Hacer flotar todos los elementos asignados en el código
                 objetosEncontrados.forEach((item, index) => {
                     setTimeout(() => {
                         if (item.tecla === 'a') {
@@ -339,15 +347,14 @@
                     }, index * 250);
                 });
 
-                // La IA reporta exactamente qué elementos del código combinaste
                 const resumen = objetosEncontrados.map(o => `${o.nombre} ${o.emoji}`).join(', ');
-                aiBox.textContent = `🤖 IA: Basándome en tu código, generé: ${resumen}`;
+                aiBox.textContent = `🤖 IA: Basándome en tu código, generé: ${resumen}. ¡Abriendo editor!`;
             } else {
                 aiBox.textContent = "🤖 IA: No detecté letras asignadas en tu texto. ¡Prueba escribir letras de la A a la Z!";
             }
         }
 
-        // Crear Globo CSS para la 'A'
+        // Crear Globo CSS para la 'A' (Original)
         function criarBalao() {
             const balao = document.createElement('div');
             balao.classList.add('floating-element', 'balloon');
@@ -360,7 +367,7 @@
             setTimeout(() => { balao.remove(); }, 3000);
         }
 
-        // Crear Emoji Flotante
+        // Crear Emoji Flotante (Original)
         function crearElementoFlotante(emoji) {
             const el = document.createElement('div');
             el.classList.add('floating-element');
@@ -370,6 +377,126 @@
             document.body.appendChild(el);
             setTimeout(() => { el.remove(); }, 3000);
         }
+
+        // --- NUEVA LÓGICA: Pestaña Nueva + Control con Flechas ---
+
+        function abrirEditorIA(texto) {
+            const ventanaEditor = window.open('', '_blank');
+            ventanaEditor.document.write(`
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Creador de Objetos IA</title>
+                    <style>
+                        body { font-family: sans-serif; text-align: center; padding: 40px; background: #2c3e50; color: white; }
+                        input, select, button { padding: 12px; margin: 10px; font-size: 16px; border-radius: 8px; border: none; }
+                        .preview { font-size: 80px; margin: 20px; }
+                        button { background: #2ed573; color: white; font-weight: bold; cursor: pointer; }
+                        button:hover { background: #26af5f; }
+                    </style>
+                </head>
+                <body>
+                    <h2>🤖 Editor de IA: Creando elemento para "${texto}"</h2>
+                    <p>Elige tu objeto y presiona <b>ENTER</b> para llevarlo a la página principal:</p>
+                    
+                    <div class="preview" id="preview">🚀</div>
+                    
+                    <select id="emoji-select" onchange="document.getElementById('preview').textContent = this.value">
+                        <option value="🚀">🚀 Cohete</option>
+                        <option value="👾">👾 Monstruo Space</option>
+                        <option value="🏎️">🏎️ Auto de carreras</option>
+                        <option value="🦄">🦄 Unicornio</option>
+                        <option value="🤖">🤖 Robot</option>
+                        <option value="🐉">🐉 Dragón</option>
+                        <option value="⚽">⚽ Pelota</option>
+                    </select><br>
+
+                    <input type="text" id="nombre-obj" value="${texto}" placeholder="Nombre del objeto"><br>
+                    <button onclick="enviarAlJuego()">Usar en la pestaña principal (ENTER)</button>
+
+                    <script>
+                        function enviarAlJuego() {
+                            const emoji = document.getElementById('emoji-select').value;
+                            const nombre = document.getElementById('nombre-obj').value;
+                            
+                            if (window.opener) {
+                                window.opener.postMessage({ tipo: 'CREAR_OBJETO', emoji: emoji, nombre: nombre }, '*');
+                                window.close();
+                            }
+                        }
+
+                        window.addEventListener('keydown', function(e) {
+                            if (e.key === 'Enter') {
+                                enviarAlJuego();
+                            }
+                        });
+                    <\/script>
+                </body>
+                </html>
+            `);
+        }
+
+        // Escucha la respuesta enviada desde la pestaña nueva
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.tipo === 'CREAR_OBJETO') {
+                const data = event.data;
+                aiBox.textContent = `🤖 IA: ¡Se creó a "${data.nombre}" ${data.emoji}! Muévelo usando las FLECHAS DEL TECLADO.`;
+                crearJugador(data.emoji);
+            }
+        });
+
+        // Crea el personaje en la ventana actual
+        function crearJugador(emoji) {
+            if (objetoJugador) {
+                objetoJugador.remove();
+            }
+
+            objetoJugador = document.createElement('div');
+            objetoJugador.textContent = emoji;
+            objetoJugador.style.position = 'fixed';
+            objetoJugador.style.fontSize = '55px';
+            objetoJugador.style.zIndex = '10000';
+            objetoJugador.style.transition = 'all 0.05s linear';
+            
+            posx = window.innerWidth / 2;
+            posy = window.innerHeight / 2;
+            actualizarPosicion();
+
+            document.body.appendChild(objetoJugador);
+        }
+
+        function actualizarPosicion() {
+            if (objetoJugador) {
+                objetoJugador.style.left = posx + 'px';
+                objetoJugador.style.top = posy + 'px';
+            }
+        }
+
+        // Movimiento por teclado (Flechas)
+        window.addEventListener('keydown', function(e) {
+            if (!objetoJugador) return;
+
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault(); // Evita scroll
+
+                switch (e.key) {
+                    case 'ArrowUp':
+                        posy -= velocidad;
+                        break;
+                    case 'ArrowDown':
+                        posy += velocidad;
+                        break;
+                    case 'ArrowLeft':
+                        posx -= velocidad;
+                        break;
+                    case 'ArrowRight':
+                        posx += velocidad;
+                        break;
+                }
+                actualizarPosicion();
+            }
+        });
     </script>
 </body>
 </html>
