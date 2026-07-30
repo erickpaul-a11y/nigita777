@@ -6,7 +6,6 @@
     <title>Minha Primeira Galeria & Blog - GitHub</title>
 
     <style>
-        /* Reset básico para limpar margens do navegador */
         * {
             margin: 0;
             padding: 0;
@@ -32,9 +31,12 @@
             margin-bottom: 10px;
         }
 
-        /* --- Barra de Buscador --- */
         .search-container {
             margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
         }
 
         .search-input {
@@ -54,38 +56,50 @@
             box-shadow: 0 4px 10px rgba(46, 213, 115, 0.2);
         }
 
-        /* --- CONCEITO: Flexbox e Classes --- */
+        /* --- Caja de Respuestas de la IA --- */
+        .ai-response {
+            font-size: 14px;
+            font-weight: bold;
+            color: #8e44ad;
+            background-color: #f3e5f5;
+            padding: 8px 16px;
+            border-radius: 15px;
+            min-height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
         .gallery-container {
             display: flex;
-            flex-wrap: wrap; /* Faz os cards irem para a linha de baixo se não couberem */
-            justify-content: center; /* Centraliza os cards na tela */
-            gap: 30px; /* Espaçamento moderno entre os elementos flex */
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
             padding: 40px 20px;
         }
 
-        /* Estilo do Card Individual */
         .card {
             background-color: #ffffff;
             border-radius: 12px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            overflow: hidden; /* Garante que a imagem respeite as bordas arredondadas */
+            overflow: hidden;
             width: 300px;
             transition: transform 0.2s;
         }
 
         .card:hover {
-            transform: translateY(-5px); /* Efeito sutil ao passar o mouse */
+            transform: translateY(-5px);
         }
 
-        /* --- CONCEITO: Imagens e Espaçamentos --- */
         .card img {
-            width: 100%; /* A imagem ocupa toda a largura do card */
+            width: 100%;
             height: 200px;
-            object-fit: cover; /* Não distorce a imagem */
+            object-fit: cover;
         }
 
         .card-content {
-            padding: 20px; /* Espaçamento interno do texto */
+            padding: 20px;
         }
 
         .card-content h3 {
@@ -106,7 +120,6 @@
             margin-bottom: 8px !important;
         }
 
-        /* Estilo do Botão de Curtida */
         .like-btn {
             background-color: #ff4757;
             color: white;
@@ -126,16 +139,21 @@
             background-color: #2ed573;
         }
 
-        /* --- Estilos e Animação dos Globos / Balões --- */
-        .balloon {
+        /* --- Estilo Base para Animaciones Flotantes --- */
+        .floating-element {
             position: fixed;
             bottom: -60px;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 30px;
+            animation: floatUp 3s linear forwards;
+        }
+
+        /* Estilo para los Globos de la 'A' */
+        .balloon {
             width: 35px;
             height: 45px;
             border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-            pointer-events: none;
-            z-index: 9999;
-            animation: floatUp 3s linear forwards;
         }
 
         .balloon::after {
@@ -168,12 +186,12 @@
         <p>Vou compartilhar conhecimentos sobre tecnologia e programação!</p>
         
         <div class="search-container">
-            <input type="text" id="search-input" class="search-input" placeholder="Busque algo aqui (digite 'a')...">
+            <input type="text" id="search-input" class="search-input" placeholder="Digite algo (A=Balão, B=Bicho, Enter=Animal IA)...">
+            <div id="ai-box" class="ai-response">🤖 IA: Esperando você digitar algo...</div>
         </div>
     </header>
 
     <main class="gallery-container">
-
         <div class="card">
             <img src="https://picsum.photos/id/180/300/200" alt="Notebook e café">
             <div class="card-content">
@@ -210,7 +228,6 @@
                 <button class="like-btn">❤️ <span class="like-count">0</span> Curtidas</button>
             </div>
         </div>
-
     </main>
 
     <script>
@@ -234,35 +251,75 @@
             });
         });
 
-        // 2. Lógica do Buscador e Efeito dos Globos/Balões
-        const searchInput = document.getElementById('search-input');
+        // 2. Map de Emojis por Letra (A-Z)
+        const mapaLetras = {
+            'a': 'balloon', // Especial: Globo CSS
+            'b': '🐛', 'c': '🚗', 'd': '💎', 'e': '⭐', 'f': '🔥',
+            'g': '🐱', 'h': '🛸', 'i': '🍦', 'j': '🎮', 'k': '🔑',
+            'l': '⚡', 'm': '🍄', 'n': '🎵', 'o': '🍊', 'p': '🍕',
+            'q': '🧀', 'r': '🚀', 's': '☀️', 't': '🌮', 'u': '🦄',
+            'v': '🌋', 'w': '🌊', 'x': '❌', 'y': '☯️', 'z': '⚡'
+        };
 
-        searchInput.addEventListener('input', function(e) {
-            const texto = e.target.value.toLowerCase();
-            
-            // Verifica se a última letra digitada ou o texto contém a letra 'a'
-            if (texto.includes('a')) {
-                criarBalao();
+        const listaAnimais = ['🦁', '🐯', '🐘', '🦒', '🦊', '🦝', '🐼', '🦘', '🦥', '🦦'];
+
+        const searchInput = document.getElementById('search-input');
+        const aiBox = document.getElementById('ai-box');
+
+        // Detectar tecleo de letras y Enter
+        searchInput.addEventListener('keydown', function(e) {
+            const tecla = e.key.toLowerCase();
+
+            // Si presiona Enter -> La IA genera un animal
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const animalElegido = listaAnimais[Math.floor(Math.random() * listaAnimais.length)];
+                aiBox.textContent = `🤖 IA: ¡Analicé tu texto e invoqué a un ${animalElegido}!`;
+                crearElementoFlotante(animalElegido);
+                return;
+            }
+
+            // Si presiona una letra -> Generar su efecto y respuesta de IA
+            if (mapaLetras[tecla]) {
+                const elemento = mapaLetras[tecla];
+                
+                if (tecla === 'a') {
+                    crearBalao();
+                    aiBox.textContent = "🤖 IA: Detecté la 'A' -> ¡Lanzando Globos!";
+                } else if (tecla === 'b') {
+                    crearElementoFlotante(elemento);
+                    aiBox.textContent = "🤖 IA: Detecté la 'B' -> ¡Apareció un Bicho! 🐛";
+                } else {
+                    crearElementoFlotante(elemento);
+                    aiBox.textContent = `🤖 IA: Detecté la '${tecla.toUpperCase()}' -> Creando ${elemento}`;
+                }
             }
         });
 
+        // Crear Globo especial con CSS (para la 'A')
         function criarBalao() {
             const balao = document.createElement('div');
-            balao.classList.add('balloon');
+            balao.classList.add('floating-element', 'balloon');
 
-            // Cores variadas para os globos
             const cores = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#9b59b6', '#ff6b81'];
             balao.style.backgroundColor = cores[Math.floor(Math.random() * cores.length)];
-
-            // Posição horizontal aleatória na tela (de 5% a 90%)
             balao.style.left = (Math.random() * 85 + 5) + 'vw';
 
             document.body.appendChild(balao);
 
-            // Elimina o elemento do DOM após o fim da animação (3 segundos)
-            setTimeout(() => {
-                balao.remove();
-            }, 3000);
+            setTimeout(() => { balao.remove(); }, 3000);
+        }
+
+        // Crear cualquier Emoji Flotante (para B-Z y Enter)
+        function crearElementoFlotante(emoji) {
+            const el = document.createElement('div');
+            el.classList.add('floating-element');
+            el.textContent = emoji;
+            el.style.left = (Math.random() * 85 + 5) + 'vw';
+
+            document.body.appendChild(el);
+
+            setTimeout(() => { el.remove(); }, 3000);
         }
     </script>
 </body>
