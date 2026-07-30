@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Primeira Galeria & Blog - GitHub</title>
+    <title>Mega Mundo Interactivo A-Z</title>
 
     <style>
         * {
@@ -14,21 +14,22 @@
         }
 
         body {
-            background-color: #f4f7f6;
-            color: #333;
+            background-color: #1a1a2e;
+            color: #ffffff;
             overflow-x: hidden;
         }
 
         header {
             text-align: center;
             padding: 40px 20px;
-            background-color: #ffffff;
-            border-bottom: 1px solid #e0e0e0;
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            border-bottom: 3px solid #e94560;
         }
 
         header h1 {
-            color: #2c3e50;
+            color: #e94560;
             margin-bottom: 10px;
+            font-size: 2.5rem;
         }
 
         .search-container {
@@ -42,345 +43,262 @@
         .search-input {
             padding: 12px 20px;
             width: 80%;
-            max-width: 450px;
-            border: 2px solid #3498db;
+            max-width: 500px;
+            border: 2px solid #e94560;
             border-radius: 25px;
-            font-size: 15px;
+            font-size: 16px;
             outline: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            background: #16213e;
+            color: white;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
         }
 
-        .search-input:focus {
-            border-color: #2ed573;
-            box-shadow: 0 4px 10px rgba(46, 213, 115, 0.2);
-        }
-
-        /* --- Caja de Respuestas de la IA --- */
         .ai-response {
             font-size: 14px;
             font-weight: 600;
-            color: #4a148c;
-            background-color: #f3e5f5;
-            padding: 12px 20px;
+            color: #00fff5;
+            background-color: #0f3460;
+            padding: 12px 25px;
             border-radius: 15px;
-            max-width: 550px;
+            max-width: 650px;
             min-height: 45px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            transition: all 0.3s ease;
-            border: 1px solid #d1c4e9;
+            border: 1px solid #00fff5;
+        }
+
+        .game-section {
+            padding: 30px;
+            margin: 20px;
+            background: #16213e;
+            border-radius: 15px;
+            border: 2px dashed #00fff5;
+        }
+
+        .game-section h2 {
+            color: #00fff5;
+            margin-bottom: 15px;
+        }
+
+        .race-track {
+            height: 100px;
+            background: #333;
+            border-top: 4px dashed #fff;
+            border-bottom: 4px dashed #fff;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .football-field {
+            height: 180px;
+            background: #2ed573;
+            border: 4px solid white;
+            position: relative;
+            border-radius: 10px;
+        }
+
+        .ball {
+            font-size: 30px;
+            position: absolute;
+            left: 50%;
+            top: 40%;
+            transition: all 0.2s ease;
         }
 
         .gallery-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 30px;
-            padding: 40px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            padding: 30px;
         }
 
         .card {
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            width: 300px;
+            background-color: #0f3460;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #16213e;
             transition: transform 0.2s;
         }
 
         .card:hover {
-            transform: translateY(-5px);
+            transform: scale(1.05);
+            border-color: #e94560;
         }
 
-        .card img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-        }
-
-        .card-content {
-            padding: 20px;
-        }
-
-        .card-content h3 {
-            margin-bottom: 10px;
-            color: #2c3e50;
-        }
-
-        .card-content p {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 20px;
-            line-height: 1.4;
-        }
-
-        .author-tag {
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 8px !important;
-        }
-
-        .like-btn {
-            background-color: #ff4757;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
-
-        .like-btn:hover {
-            background-color: #e84118;
-        }
-
-        .like-btn.liked {
-            background-color: #2ed573;
-        }
-
-        /* --- Animaciones Flotantes --- */
-        .floating-element {
-            position: fixed;
-            bottom: -60px;
-            pointer-events: none;
-            z-index: 9999;
+        .card-emoji {
             font-size: 35px;
-            animation: floatUp 3s linear forwards;
+            margin-bottom: 5px;
         }
 
-        .balloon {
-            width: 35px;
-            height: 45px;
-            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+        #humano-player {
+            position: fixed;
+            z-index: 10000;
+            font-size: 60px;
+            user-select: none;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: top 0.05s linear, left 0.05s linear;
         }
 
-        .balloon::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 12px;
-            background-color: #888;
+        .health-bar-container {
+            width: 60px;
+            height: 8px;
+            background: #555;
+            border-radius: 5px;
+            border: 1px solid white;
+            overflow: hidden;
+            margin-bottom: 5px;
         }
 
-        @keyframes floatUp {
-            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+        .health-bar {
+            width: 100%;
+            height: 100%;
+            background: #2ed573;
+            transition: width 0.2s;
         }
 
-        /* Animación para Proyectiles/Poderes */
-        @keyframes disparo {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
+        .walking {
+            animation: walkAnim 0.3s infinite alternate;
+        }
+
+        @keyframes walkAnim {
+            0% { transform: rotate(-10deg); }
+            100% { transform: rotate(10deg); }
         }
 
         .proyectil-animado {
-            animation: disparo 0.6s ease-out forwards;
+            position: fixed;
+            font-size: 35px;
+            z-index: 9999;
+            animation: disparo 0.5s ease-out forwards;
+        }
+
+        @keyframes disparo {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>💻 Meu Blog Tech & Feed Interativo</h1>
-        <p>Vou compartilhar conhecimentos sobre tecnologia e programação!</p>
+        <h1>🎮 Mega Mundo Interactivo (A a la Z Completo)</h1>
+        <p>Escribe palabras permitidas para activar hasta 26 poderes únicos</p>
         
         <div class="search-container">
-            <input type="text" id="search-input" class="search-input" placeholder="Escribe letras y presiona ENTER para generar sus elementos del código...">
-            <div id="ai-box" class="ai-response">🤖 IA: Escribe texto y presiona ENTER para invocar los elementos asignados.</div>
+            <input type="text" id="search-input" class="search-input" placeholder="Ej: fuego, coche, rayo, juego...">
+            <div id="ai-box" class="ai-response">🤖 IA: Esperando una palabra del diccionario...</div>
         </div>
     </header>
 
-    <main class="gallery-container">
-        <div class="card">
-            <img src="https://picsum.photos/id/180/300/200" alt="Notebook e café">
-            <div class="card-content">
-                <h3>Meu Primeiro Post</h3>
-                <p class="author-tag">Por: Marcelo Paludetto</p>
-                <p>Boas-vindas ao meu novo blog! Aqui vou compartilhar dicas de programação e curiosidades da área de tecnologia.</p>
-                <button class="like-btn">❤️ <span class="like-count">0</span> Curtidas</button>
-            </div>
+    <section class="game-section">
+        <h2>🏎️ Pista de Carreras</h2>
+        <div class="race-track">
+            <span style="font-size: 30px; position: absolute; left: 10px;">🚩 INICIO</span>
+            <span style="font-size: 30px; position: absolute; right: 10px;">🏁 META</span>
         </div>
+    </section>
 
-        <div class="card">
-            <img src="https://picsum.photos/id/1015/300/200" alt="Paisagem de Montanha">
-            <div class="card-content">
-                <h3>Aventura nas Montanhas</h3>
-                <p>Um dia incrível explorando a natureza e testando meus códigos.</p>
-                <button class="like-btn">❤️ <span class="like-count">0</span> Curtidas</button>
-            </div>
+    <section class="game-section">
+        <h2>⚽ Campo de Fútbol</h2>
+        <div class="football-field">
+            <div class="ball" id="balon">⚽</div>
         </div>
+    </section>
 
-        <div class="card">
-            <img src="https://picsum.photos/id/1025/300/200" alt="Cachorro fofo">
-            <div class="card-content">
-                <h3>Meu Companheiro de Code</h3>
-                <p>Garante que o código não tenha nenhum bug (ou sim!).</p>
-                <button class="like-btn">❤️ <span class="like-count">0</span> Curtidas</button>
-            </div>
-        </div>
-
-        <div class="card">
-            <img src="https://picsum.photos/id/1043/300/200" alt="Espaço de trabalho">
-            <div class="card-content">
-                <h3>Setup Organizado</h3>
-                <p>Foco total nas aulas de HTML, CSS e JavaScript desta semana.</p>
-                <button class="like-btn">❤️ <span class="like-count">0</span> Curtidas</button>
-            </div>
-        </div>
-    </main>
+    <h2 style="text-align: center; margin-top: 20px; color: #00fff5;">📦 Galería (+200 Objetos)</h2>
+    <main class="gallery-container" id="galeria-200"></main>
 
     <script>
-        // 1. Lógica de Curtidas
-        const botoesLike = document.querySelectorAll('.like-btn');
-        botoesLike.forEach(function(botao) {
-            botao.addEventListener('click', function() {
-                const spanContador = botao.querySelector('.like-count');
-                let curtidasAtuais = parseInt(spanContador.textContent);
-                
-                if (botao.classList.contains('liked')) {
-                    botao.classList.remove('liked');
-                    curtidasAtuais--;
-                } else {
-                    botao.classList.add('liked');
-                    curtidasAtuais++;
-                }
-                
-                spanContador.textContent = curtidasAtuais;
-            });
-        });
+        const DICCIONARIO = [
+            "fuego", "coche", "rayo", "globo", "estrella", "bicho", "diamante", 
+            "gato", "ovni", "helado", "juego", "llave", "champinon", "nota", 
+            "naranja", "pizza", "queso", "cohete", "sol", "taco", "unicornio", 
+            "volcan", "ola", "cruz", "yoyo", "chispa", "humano", "robot"
+        ];
 
-        // 2. Definición completa de Letras + Emojis + Poderes
-        const mapaCodigo = {
-            'a': { emoji: '🎈', nombre: 'Globo CSS', poder: 'Flotar Lento', teclaPoder: 'A' },
-            'b': { emoji: '🐛', nombre: 'Bicho', poder: 'Multiplicar Minis', teclaPoder: 'B' },
-            'c': { emoji: '🚗', nombre: 'Coche', poder: 'Nitro Lateral', teclaPoder: 'Nitro' },
-            'd': { emoji: '💎', nombre: 'Diamante', poder: 'Escudo Brillante', teclaPoder: 'D' },
-            'e': { emoji: '⭐', nombre: 'Estrella', poder: 'Lluvia de Estrellas', teclaPoder: 'E' },
-            'f': { emoji: '🔥', nombre: 'Fuego', poder: 'Lanzar Fuego', teclaPoder: 'F' },
-            'g': { emoji: '🐱', nombre: 'Gato', poder: 'Súper Salto', teclaPoder: 'Espacio' },
-            'h': { emoji: '🛸', nombre: 'OVNI', poder: 'Teletransporte', teclaPoder: 'H' },
-            'i': { emoji: '🍦', nombre: 'Helado', poder: 'Congelar Pantalla', teclaPoder: 'I' },
-            'j': { emoji: '🎮', nombre: 'Mando', poder: 'Modo Turbo', teclaPoder: 'J' },
-            'k': { emoji: '🔑', nombre: 'Llave', poder: 'Abrir Secreto', teclaPoder: 'K' },
-            'l': { emoji: '⚡', nombre: 'Rayo', poder: 'Disparar Rayo', teclaPoder: 'R' },
-            'm': { emoji: '🍄', nombre: 'Champiñón', poder: 'Agrandar Personaje', teclaPoder: 'M' },
-            'n': { emoji: '🎵', nombre: 'Nota Musical', poder: 'Onda Sonora', teclaPoder: 'N' },
-            'o': { emoji: '🍊', nombre: 'Naranja', poder: 'Rebotar', teclaPoder: 'O' },
-            'p': { emoji: '🍕', nombre: 'Pizza', poder: 'Recuperar Vida', teclaPoder: 'P' },
-            'q': { emoji: '🧀', nombre: 'Queso', poder: 'Trampa de Queso', teclaPoder: 'Q' },
-            'r': { emoji: '🚀', nombre: 'Cohete', poder: 'Propulsión Súper', teclaPoder: 'R' },
-            's': { emoji: '☀️', nombre: 'Sol', poder: 'Destello Solar', teclaPoder: 'S' },
-            't': { emoji: '🌮', nombre: 'Taco', poder: 'Escudo Taco', teclaPoder: 'T' },
-            'u': { emoji: '🦄', nombre: 'Unicornio', poder: 'Estela de Arcoíris', teclaPoder: 'U' },
-            'v': { emoji: '🌋', nombre: 'Volcán', poder: 'Lava Alrededor', teclaPoder: 'V' },
-            'w': { emoji: '🌊', nombre: 'Ola', poder: 'Empujón de Agua', teclaPoder: 'W' },
-            'x': { emoji: '❌', nombre: 'Cruz', poder: 'Explosión X', teclaPoder: 'X' },
-            'y': { emoji: '🪀', nombre: 'Yo-Yo', poder: 'Ataque Retorno', teclaPoder: 'Y' },
-            'z': { emoji: '⚡', nombre: 'Chispa', poder: 'Ráfaga Eléctrica', teclaPoder: 'Z' }
+        // MAPA COMPLETO PROGRAMADO DE LA A A LA Z
+        const mapaPoderesUnicos = {
+            'a': { emoji: '🎈', nombre: 'Escudo Flotante', poder: 'Protección HP', tecla: 'A' },
+            'b': { emoji: '🐛', nombre: 'Bomba Bug', poder: 'Proyectil Bicho', tecla: 'B' },
+            'c': { emoji: '🏎️', nombre: 'Nitro Humano', poder: 'Velocidad Lateral', tecla: 'Flechas' },
+            'd': { emoji: '💎', nombre: 'Curación Diamante', poder: 'Recuperar HP', tecla: 'D' },
+            'e': { emoji: '⭐', nombre: 'Ráfaga Estelar', poder: 'Proyectil Estrella', tecla: 'E' },
+            'f': { emoji: '🔥', nombre: 'Lanzafuegos', poder: 'Proyectil Fuego', tecla: 'F' },
+            'g': { emoji: '🐱', nombre: 'Súper Salto', poder: 'Salto Alto', tecla: 'Espacio' },
+            'h': { emoji: '🛸', nombre: 'Teletransporte', poder: 'Mover Aleatorio', tecla: 'H' },
+            'i': { emoji: '🍦', nombre: 'Rayo Helado', poder: 'Disparo Hielo', tecla: 'I' },
+            'j': { emoji: '🎮', nombre: 'Modo Turbo', poder: 'Super Velocidad', tecla: 'J' },
+            'k': { emoji: '🔑', nombre: 'Lanzallaves', poder: 'Proyectil Llave', tecla: 'K' },
+            'l': { emoji: '⚡', nombre: 'Rayo Eléctrico', poder: 'Proyectil Rayo', tecla: 'L' },
+            'm': { emoji: '🍄', nombre: 'Champiñón', poder: 'Agrandar Humano', tecla: 'M' },
+            'n': { emoji: '🎵', nombre: 'Onda Sonora', poder: 'Disparo Nota', tecla: 'N' },
+            'o': { emoji: '🍊', nombre: 'Bomba Naranja', poder: 'Proyectil Naranja', tecla: 'O' },
+            'p': { emoji: '🍕', nombre: 'Ataque Pizza', poder: 'Disparo Pizza', tecla: 'P' },
+            'q': { emoji: '🧀', nombre: 'Trampa Queso', poder: 'Disparo Queso', tecla: 'Q' },
+            'r': { emoji: '🚀', nombre: 'Cohete Propulsor', poder: 'Disparo Cohete', tecla: 'R' },
+            's': { emoji: '☀️', nombre: 'Destello Solar', poder: 'Disparo Sol', tecla: 'S' },
+            't': { emoji: '🌮', nombre: 'Ataque Taco', poder: 'Disparo Taco', tecla: 'T' },
+            'u': { emoji: '🦄', nombre: 'Arcoíris', poder: 'Magia Arcoíris', tecla: 'U' },
+            'v': { emoji: '🌋', nombre: 'Lava Volcánica', poder: 'Disparo Magma', tecla: 'V' },
+            'w': { emoji: '🌊', nombre: 'Ola Marina', poder: 'Disparo Agua', tecla: 'W' },
+            'x': { emoji: '❌', nombre: 'Explosión X', poder: 'Proyectil Cruz', tecla: 'X' },
+            'y': { emoji: '🪀', nombre: 'Yo-Yo Giratorio', poder: 'Disparo Yo-Yo', tecla: 'Y' },
+            'z': { emoji: '⚡', nombre: 'Chispa Z', poder: 'Micro Descarga', tecla: 'Z' }
         };
 
         const searchInput = document.getElementById('search-input');
         const aiBox = document.getElementById('ai-box');
 
-        // Variables de personaje y poderes
-        let objetoJugador = null;
+        let humanoElemento = null;
+        let barraVida = null;
+        let vidaHP = 100;
         let posx = window.innerWidth / 2;
         let posy = window.innerHeight / 2;
-        let velocidadBase = 15;
-        let tamanoActual = 55;
-        let poderesActivos = new Set(); 
+        let velocidad = 15;
+        let tamanoHumano = 60;
+        let poderesActivos = new Set();
 
-        // Escucha en el campo de texto
+        // Generar los 200 objetos en pantalla
+        const galeria = document.getElementById('galeria-200');
+        for (let i = 1; i <= 200; i++) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `<div class="card-emoji">📦</div><h4>Objeto #${i}</h4>`;
+            galeria.appendChild(card);
+        }
+
+        crearHumano('🧍');
+
+        // Validar Palabra en el Diccionario
         searchInput.addEventListener('keydown', function(e) {
-            const tecla = e.key.toLowerCase();
-
-            if (mapaCodigo[tecla] && e.key !== 'Enter' && document.activeElement !== searchInput) {
-                const elemento = mapaCodigo[tecla];
-                if (tecla === 'a') {
-                    criarBalao();
-                } else {
-                    crearElementoFlotante(elemento.emoji);
-                }
-                aiBox.textContent = `🤖 IA: Letra '${tecla.toUpperCase()}': ${elemento.nombre} (${elemento.poder})`;
-            }
-
             if (e.key === 'Enter') {
                 e.preventDefault();
-                const texto = searchInput.value.toLowerCase().trim();
+                const palabra = searchInput.value.toLowerCase().trim();
 
-                if (texto.length === 0) {
-                    aiBox.textContent = "🤖 IA: Escribe algo primero.";
+                if (!DICCIONARIO.includes(palabra)) {
+                    aiBox.textContent = `❌ IA: "${palabra}" no es válida. ¡Intenta con otra del diccionario!`;
+                    aiBox.style.color = '#ff4757';
                     return;
                 }
 
-                generarDesdeCodigo(texto);
-                abrirEditorIA(texto);
+                aiBox.textContent = `✅ IA: Palabras aceptada: "${palabra}". Abriendo Editor A-Z...`;
+                aiBox.style.color = '#00fff5';
+                abrirEditorIA(palabra);
             }
         });
 
-        function generarDesdeCodigo(texto) {
-            let objetosEncontrados = [];
-            let nombresEncontrados = [];
-
-            for (let char of texto) {
-                if (mapaCodigo[char] && !nombresEncontrados.includes(mapaCodigo[char].nombre)) {
-                    objetosEncontrados.push({ tecla: char, ...mapaCodigo[char] });
-                    nombresEncontrados.push(mapaCodigo[char].nombre);
-                }
-            }
-
-            if (objetosEncontrados.length > 0) {
-                objetosEncontrados.forEach((item, index) => {
-                    setTimeout(() => {
-                        if (item.tecla === 'a') {
-                            criarBalao();
-                        } else {
-                            crearElementoFlotante(item.emoji);
-                        }
-                    }, index * 250);
-                });
-
-                const resumen = objetosEncontrados.map(o => `${o.nombre} ${o.emoji}`).join(', ');
-                aiBox.textContent = `🤖 IA: Detectados: ${resumen}. ¡Abriendo editor!`;
-            } else {
-                aiBox.textContent = "🤖 IA: Escribe letras de la A a la Z para cargar poderes.";
-            }
-        }
-
-        function criarBalao() {
-            const balao = document.createElement('div');
-            balao.classList.add('floating-element', 'balloon');
-            const cores = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#9b59b6', '#ff6b81'];
-            balao.style.backgroundColor = cores[Math.floor(Math.random() * cores.length)];
-            balao.style.left = (Math.random() * 85 + 5) + 'vw';
-            document.body.appendChild(balao);
-            setTimeout(() => { balao.remove(); }, 3000);
-        }
-
-        function crearElementoFlotante(emoji) {
-            const el = document.createElement('div');
-            el.classList.add('floating-element');
-            el.textContent = emoji;
-            el.style.left = (Math.random() * 85 + 5) + 'vw';
-            document.body.appendChild(el);
-            setTimeout(() => { el.remove(); }, 3000);
-        }
-
-        // --- Pestaña Editor IA ---
-
-        function abrirEditorIA(texto) {
-            // Detecta qué letras del texto escrito tienen poderes en el código
-            let poderesDetectados = [];
-            for (let char of texto) {
-                if (mapaCodigo[char] && !poderesDetectados.includes(char)) {
-                    poderesDetectados.push(char);
+        function abrirEditorIA(palabra) {
+            let poderesDisponibles = [];
+            for (let char of palabra) {
+                if (mapaPoderesUnicos[char] && !poderesDisponibles.includes(char)) {
+                    poderesDisponibles.push(char);
                 }
             }
 
@@ -390,174 +308,148 @@
                 <html lang="es">
                 <head>
                     <meta charset="UTF-8">
-                    <title>Creador de Objetos e Habilidades</title>
+                    <title>Editor IA de Humano A-Z</title>
                     <style>
-                        body { font-family: sans-serif; text-align: center; padding: 30px; background: #2c3e50; color: white; }
-                        input, select, button { padding: 12px; margin: 8px; font-size: 16px; border-radius: 8px; border: none; }
+                        body { font-family: sans-serif; text-align: center; padding: 30px; background: #1a1a2e; color: white; }
                         .preview { font-size: 80px; margin: 15px; }
-                        .habilidades { text-align: left; display: inline-block; margin: 15px 0; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; max-width: 400px; }
-                        button { background: #2ed573; color: white; font-weight: bold; cursor: pointer; }
-                        button:hover { background: #26af5f; }
+                        .habilidades { text-align: left; display: inline-block; background: #16213e; padding: 20px; border-radius: 10px; max-width: 400px; }
+                        button { padding: 12px 25px; background: #2ed573; color: white; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
                     </style>
                 </head>
                 <body>
-                    <h2>🤖 Editor de IA: Configurando "${texto}"</h2>
-                    <p>Selecciona tu objeto y combina los poderes de tu texto:</p>
+                    <h2>🤖 Editor de Habilidades para "${palabra}"</h2>
+                    <div class="preview">🧍</div>
                     
-                    <div class="preview" id="preview">🚀</div>
-                    
-                    <select id="emoji-select" onchange="document.getElementById('preview').textContent = this.value">
-                        <option value="🚀">🚀 Cohete</option>
-                        <option value="🏎️">🏎️ Coche de carreras</option>
-                        <option value="👾">👾 Monstruo Space</option>
-                        <option value="🦄">🦄 Unicornio</option>
-                        <option value="🤖">🤖 Robot</option>
-                        <option value="🔥">🔥 Fuego</option>
-                    </select><br>
-
                     <div class="habilidades">
-                        <h4>⚡ Poderes Combinables de tu Texto:</h4>
-                        <div id="lista-poderes"></div>
-                    </div><br>
+                        <h4>⚡ Poderes Únicos Activos (A-Z):</h4>
+                        <div id="lista"></div>
+                    </div><br><br>
 
-                    <input type="text" id="nombre-obj" value="${texto}" placeholder="Nombre del objeto"><br>
-                    <button onclick="enviarAlJuego()">¡Usar en la página principal! (ENTER)</button>
+                    <button onclick="enviar()">¡Usar Poderes en el Humano! (ENTER)</button>
 
                     <script>
-                        const mapa = ${JSON.stringify(mapaCodigo)};
-                        const letras = ${JSON.stringify(poderesDetectados)};
-                        const contenedor = document.getElementById('lista-poderes');
+                        const poderes = ${JSON.stringify(mapaPoderesUnicos)};
+                        const disponibles = ${JSON.stringify(poderesDisponibles)};
+                        const contenedor = document.getElementById('lista');
 
-                        // Genera los checkboxes de poderes en base a las letras escritas
-                        if(letras.length === 0) {
-                            contenedor.innerHTML = "<p><i>No hay letras con poderes. ¡Prueba a, c, f, r, l!</i></p>";
-                        } else {
-                            letras.forEach(letra => {
-                                const item = mapa[letra];
-                                contenedor.innerHTML += \`
-                                    <label>
-                                        <input type="checkbox" class="chk-poder" value="\${letra}" checked> 
-                                        \${item.emoji} <b>\${item.nombre}</b>: \${item.poder} (Tecla \${item.teclaPoder})
-                                    </label><br>
-                                \`;
-                            });
-                        }
+                        disponibles.forEach(letra => {
+                            const p = poderes[letra];
+                            contenedor.innerHTML += \`
+                                <label>
+                                    <input type="checkbox" class="chk" value="\${letra}" checked> 
+                                    \${p.emoji} <b>\${p.nombre}</b> (Tecla \${p.tecla})
+                                </label><br>
+                            \`;
+                        });
 
-                        function enviarAlJuego() {
-                            const emoji = document.getElementById('emoji-select').value;
-                            const nombre = document.getElementById('nombre-obj').value;
-                            
-                            const seleccionados = [];
-                            document.querySelectorAll('.chk-poder:checked').forEach(chk => {
-                                seleccionados.push(chk.value);
-                            });
-
+                        function enviar() {
+                            const sel = [];
+                            document.querySelectorAll('.chk:checked').forEach(c => sel.push(c.value));
                             if (window.opener) {
-                                window.opener.postMessage({ 
-                                    tipo: 'CREAR_OBJETO', 
-                                    emoji: emoji, 
-                                    nombre: nombre,
-                                    poderes: seleccionados 
-                                }, '*');
+                                window.opener.postMessage({ tipo: 'ACTUALIZAR_HUMANO', poderes: sel }, '*');
                                 window.close();
                             }
                         }
-
-                        window.addEventListener('keydown', function(e) {
-                            if (e.key === 'Enter') {
-                                enviarAlJuego();
-                            }
-                        });
+                        window.addEventListener('keydown', (e) => { if(e.key === 'Enter') enviar(); });
                     <\/script>
                 </body>
                 </html>
             `);
         }
 
-        // Recibir los datos combinados desde la pestaña nueva
         window.addEventListener('message', function(event) {
-            if (event.data && event.data.tipo === 'CREAR_OBJETO') {
-                const data = event.data;
-                poderesActivos = new Set(data.poderes);
-
-                let nombresPoderes = Array.from(poderesActivos).map(l => mapaCodigo[l].poder).join(' + ') || 'Sin Poderes';
-                aiBox.textContent = `🤖 IA: "${data.nombre}" ${data.emoji} listo. Poderes combinados: [${nombresPoderes}]. Múvelo con Flechas.`;
-                
-                crearJugador(data.emoji);
+            if (event.data && event.data.tipo === 'ACTUALIZAR_HUMANO') {
+                poderesActivos = new Set(event.data.poderes);
+                aiBox.textContent = `🤖 IA: ¡Humano cargado con ${poderesActivos.size} poderes únicos!`;
             }
         });
 
-        function crearJugador(emoji) {
-            if (objetoJugador) {
-                objetoJugador.remove();
-            }
+        function crearHumano(emoji) {
+            if (humanoElemento) humanoElemento.remove();
 
-            objetoJugador = document.createElement('div');
-            objetoJugador.textContent = emoji;
-            objetoJugador.style.position = 'fixed';
-            objetoJugador.style.fontSize = tamanoActual + 'px';
-            objetoJugador.style.zIndex = '10000';
-            objetoJugador.style.transition = 'all 0.05s linear';
-            
-            posx = window.innerWidth / 2;
-            posy = window.innerHeight / 2;
+            humanoElemento = document.createElement('div');
+            humanoElemento.id = 'humano-player';
+
+            const containerBar = document.createElement('div');
+            containerBar.className = 'health-bar-container';
+            barraVida = document.createElement('div');
+            barraVida.className = 'health-bar';
+            containerBar.appendChild(barraVida);
+
+            const avatar = document.createElement('div');
+            avatar.textContent = emoji;
+
+            humanoElemento.appendChild(containerBar);
+            humanoElemento.appendChild(avatar);
+            document.body.appendChild(humanoElemento);
             actualizarPosicion();
-
-            document.body.appendChild(objetoJugador);
         }
 
         function actualizarPosicion() {
-            if (objetoJugador) {
-                objetoJugador.style.left = posx + 'px';
-                objetoJugador.style.top = posy + 'px';
+            if (humanoElemento) {
+                humanoElemento.style.left = posx + 'px';
+                humanoElemento.style.top = posy + 'px';
+                humanoElemento.style.fontSize = tamanoHumano + 'px';
+                interactuarConFutbol();
             }
         }
 
-        // Función auxiliar para lanzar proyectiles
-        function dispararProyectil(emojiProyectil) {
-            if (!objetoJugador) return;
-
-            const p = document.createElement('div');
-            p.textContent = emojiProyectil;
-            p.classList.add('proyectil-animado');
-            p.style.position = 'fixed';
-            p.style.fontSize = '40px';
-            p.style.left = (posx + 10) + 'px';
-            p.style.top = (posy - 30) + 'px';
-            p.style.zIndex = '9999';
-
-            document.body.appendChild(p);
-            setTimeout(() => { p.remove(); }, 600);
+        function interactuarConFutbol() {
+            const balon = document.getElementById('balon');
+            const rectBalon = balon.getBoundingClientRect();
+            if (Math.abs(posx - rectBalon.left) < 50 && Math.abs(posy - rectBalon.top) < 50) {
+                balon.style.left = (rectBalon.left + (posx < rectBalon.left ? 30 : -30)) + 'px';
+            }
         }
 
-        // --- Ejecución de Poderes Combinados según Teclas ---
+        function dispararProyectil(emoji) {
+            const p = document.createElement('div');
+            p.textContent = emoji;
+            p.className = 'proyectil-animado';
+            p.style.left = (posx + 15) + 'px';
+            p.style.top = (posy - 20) + 'px';
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 500);
+        }
+
+        // CONTROL DE LAS 26 LETRAS COMPLETO
         window.addEventListener('keydown', function(e) {
-            if (document.activeElement === searchInput || !objetoJugador) return;
+            if (document.activeElement === searchInput || !humanoElemento) return;
 
             const tecla = e.key.toLowerCase();
+            humanoElemento.classList.add('walking');
+            setTimeout(() => humanoElemento.classList.remove('walking'), 300);
 
-            // 1. PODER 'L' o 'Z' (Rayo / Chispa - Tecla R / Z)
-            if ((tecla === 'r' && poderesActivos.has('l')) || (tecla === 'z' && poderesActivos.has('z'))) {
-                dispararProyectil('⚡');
+            // Mapeo completo de activación de proyectiles y poderes A-Z
+            if (mapaPoderesUnicos[tecla] && poderesActivos.has(tecla)) {
+                const pod = mapaPoderesUnicos[tecla];
+                
+                // Poderes con disparo directo
+                if (['b','e','f','i','k','l','n','o','p','q','r','s','t','u','v','w','x','y','z'].includes(tecla)) {
+                    dispararProyectil(pod.emoji);
+                }
+
+                // Poder M: Agrandar
+                if (tecla === 'm') {
+                    tamanoHumano = tamanoHumano === 60 ? 100 : 60;
+                    actualizarPosicion();
+                }
+
+                // Poder D / A: Curación y Escudo
+                if (tecla === 'd' || tecla === 'a') {
+                    vidaHP = Math.min(100, vidaHP + 15);
+                    barraVida.style.width = vidaHP + '%';
+                }
+
+                // Poder H: Teletransporte
+                if (tecla === 'h') {
+                    posx = Math.random() * (window.innerWidth - 100);
+                    posy = Math.random() * (window.innerHeight - 100);
+                    actualizarPosicion();
+                }
             }
 
-            // 2. PODER 'F' (Fuego - Tecla F)
-            if (tecla === 'f' && poderesActivos.has('f')) {
-                dispararProyectil('🔥');
-            }
-
-            // 3. PODER 'E' (Estrella - Tecla E)
-            if (tecla === 'e' && poderesActivos.has('e')) {
-                dispararProyectil('⭐');
-            }
-
-            // 4. PODER 'M' (Champiñón: Agrandar Personaje)
-            if (tecla === 'm' && poderesActivos.has('m')) {
-                tamanoActual = tamanoActual === 55 ? 90 : 55;
-                objetoJugador.style.fontSize = tamanoActual + 'px';
-            }
-
-            // 5. PODER 'G' (Gato: Súper Salto con Espacio)
+            // Súper Salto (Espacio con poder G)
             if (e.key === ' ' && poderesActivos.has('g')) {
                 e.preventDefault();
                 posy -= 100;
@@ -565,28 +457,18 @@
                 setTimeout(() => { posy += 100; actualizarPosicion(); }, 300);
             }
 
-            // 6. Movimiento con Flechas + Nitro de Coche ('C') en laterales
+            // Movimiento + Nitro Lateral (Poder C)
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
                 e.preventDefault();
-
-                let vLateral = velocidadBase;
-                if (poderesActivos.has('c')) {
-                    vLateral = velocidadBase * 2.5; // Nitro activado lateralmente por la 'C'
-                }
+                let v = velocidad;
+                if (poderesActivos.has('j')) v *= 1.8; // Turbo J
+                if (poderesActivos.has('c') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) v *= 2.2; // Nitro C
 
                 switch (e.key) {
-                    case 'ArrowUp':
-                        posy -= velocidadBase;
-                        break;
-                    case 'ArrowDown':
-                        posy += velocidadBase;
-                        break;
-                    case 'ArrowLeft':
-                        posx -= vLateral;
-                        break;
-                    case 'ArrowRight':
-                        posx += vLateral;
-                        break;
+                    case 'ArrowUp': posy -= v; break;
+                    case 'ArrowDown': posy += v; break;
+                    case 'ArrowLeft': posx -= v; break;
+                    case 'ArrowRight': posx += v; break;
                 }
                 actualizarPosicion();
             }
