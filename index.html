@@ -3,476 +3,280 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mega Mundo Interactivo A-Z</title>
-
+    <title>Rana Saltarina - Juego de Nenúfares</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
         body {
-            background-color: #1a1a2e;
-            color: #ffffff;
-            overflow-x: hidden;
-        }
-
-        header {
-            text-align: center;
-            padding: 40px 20px;
-            background: linear-gradient(135deg, #16213e, #0f3460);
-            border-bottom: 3px solid #e94560;
-        }
-
-        header h1 {
-            color: #e94560;
-            margin-bottom: 10px;
-            font-size: 2.5rem;
-        }
-
-        .search-container {
-            margin-top: 20px;
+            margin: 0;
+            background: #2c3e50;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .search-input {
-            padding: 12px 20px;
-            width: 80%;
-            max-width: 500px;
-            border: 2px solid #e94560;
-            border-radius: 25px;
-            font-size: 16px;
-            outline: none;
-            background: #16213e;
-            color: white;
-            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
-        }
-
-        .ai-response {
-            font-size: 14px;
-            font-weight: 600;
-            color: #00fff5;
-            background-color: #0f3460;
-            padding: 12px 25px;
-            border-radius: 15px;
-            max-width: 650px;
-            min-height: 45px;
-            display: flex;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            border: 1px solid #00fff5;
-        }
-
-        .game-section {
-            padding: 30px;
-            margin: 20px;
-            background: #16213e;
-            border-radius: 15px;
-            border: 2px dashed #00fff5;
-        }
-
-        .game-section h2 {
-            color: #00fff5;
-            margin-bottom: 15px;
-        }
-
-        .race-track {
-            height: 100px;
-            background: #333;
-            border-top: 4px dashed #fff;
-            border-bottom: 4px dashed #fff;
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .football-field {
-            height: 180px;
-            background: #2ed573;
-            border: 4px solid white;
-            position: relative;
-            border-radius: 10px;
-        }
-
-        .ball {
-            font-size: 30px;
-            position: absolute;
-            left: 50%;
-            top: 40%;
-            transition: all 0.2s ease;
-        }
-
-        .gallery-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 15px;
-            padding: 30px;
-        }
-
-        .card {
-            background-color: #0f3460;
-            border-radius: 10px;
-            padding: 15px;
-            text-align: center;
-            border: 1px solid #16213e;
-            transition: transform 0.2s;
-        }
-
-        .card:hover {
-            transform: scale(1.05);
-            border-color: #e94560;
-        }
-
-        .card-emoji {
-            font-size: 35px;
-            margin-bottom: 5px;
-        }
-
-        #humano-player {
-            position: fixed;
-            z-index: 10000;
-            font-size: 60px;
-            user-select: none;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transition: top 0.05s linear, left 0.05s linear;
-        }
-
-        .health-bar-container {
-            width: 60px;
-            height: 8px;
-            background: #555;
-            border-radius: 5px;
-            border: 1px solid white;
+            height: 100vh;
+            font-family: 'Arial', sans-serif;
+            color: white;
             overflow: hidden;
-            margin-bottom: 5px;
         }
-
-        .health-bar {
-            width: 100%;
-            height: 100%;
-            background: #2ed573;
-            transition: width 0.2s;
+        h1 {
+            margin: 5px 0;
+            font-size: 24px;
         }
-
-        .walking {
-            animation: walkAnim 0.3s infinite alternate;
+        p {
+            margin: 5px 0 15px 0;
+            color: #bdc3c7;
         }
-
-        @keyframes walkAnim {
-            0% { transform: rotate(-10deg); }
-            100% { transform: rotate(10deg); }
-        }
-
-        .proyectil-animado {
-            position: fixed;
-            font-size: 35px;
-            z-index: 9999;
-            animation: disparo 0.5s ease-out forwards;
-        }
-
-        @keyframes disparo {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
+        canvas {
+            background: #2980b9; /* Color del agua */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 8px;
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>🎮 Mega Mundo Interactivo (A a la Z Completo)</h1>
-        <p>Escribe palabras permitidas para activar hasta 26 poderes únicos</p>
-        
-        <div class="search-container">
-            <input type="text" id="search-input" class="search-input" placeholder="Ej: fuego, coche, rayo, juego...">
-            <div id="ai-box" class="ai-response">🤖 IA: Esperando una palabra del diccionario...</div>
-        </div>
-    </header>
-
-    <section class="game-section">
-        <h2>🏎️ Pista de Carreras</h2>
-        <div class="race-track">
-            <span style="font-size: 30px; position: absolute; left: 10px;">🚩 INICIO</span>
-            <span style="font-size: 30px; position: absolute; right: 10px;">🏁 META</span>
-        </div>
-    </section>
-
-    <section class="game-section">
-        <h2>⚽ Campo de Fútbol</h2>
-        <div class="football-field">
-            <div class="ball" id="balon">⚽</div>
-        </div>
-    </section>
-
-    <h2 style="text-align: center; margin-top: 20px; color: #00fff5;">📦 Galería (+200 Objetos)</h2>
-    <main class="gallery-container" id="galeria-200"></main>
+    <h1>Rana Saltarina 🐸</h1>
+    <p>Usa las <b>Flechas Izquierda / Derecha</b> para saltar al siguiente nenúfar</p>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
 
     <script>
-        const DICCIONARIO = [
-            "fuego", "coche", "rayo", "globo", "estrella", "bicho", "diamante", 
-            "gato", "ovni", "helado", "juego", "llave", "champinon", "nota", 
-            "naranja", "pizza", "queso", "cohete", "sol", "taco", "unicornio", 
-            "volcan", "ola", "cruz", "yoyo", "chispa", "humano", "robot"
-        ];
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
 
-        // MAPA COMPLETO PROGRAMADO DE LA A A LA Z
-        const mapaPoderesUnicos = {
-            'a': { emoji: '🎈', nombre: 'Escudo Flotante', poder: 'Protección HP', tecla: 'A' },
-            'b': { emoji: '🐛', nombre: 'Bomba Bug', poder: 'Proyectil Bicho', tecla: 'B' },
-            'c': { emoji: '🏎️', nombre: 'Nitro Humano', poder: 'Velocidad Lateral', tecla: 'Flechas' },
-            'd': { emoji: '💎', nombre: 'Curación Diamante', poder: 'Recuperar HP', tecla: 'D' },
-            'e': { emoji: '⭐', nombre: 'Ráfaga Estelar', poder: 'Proyectil Estrella', tecla: 'E' },
-            'f': { emoji: '🔥', nombre: 'Lanzafuegos', poder: 'Proyectil Fuego', tecla: 'F' },
-            'g': { emoji: '🐱', nombre: 'Súper Salto', poder: 'Salto Alto', tecla: 'Espacio' },
-            'h': { emoji: '🛸', nombre: 'Teletransporte', poder: 'Mover Aleatorio', tecla: 'H' },
-            'i': { emoji: '🍦', nombre: 'Rayo Helado', poder: 'Disparo Hielo', tecla: 'I' },
-            'j': { emoji: '🎮', nombre: 'Modo Turbo', poder: 'Super Velocidad', tecla: 'J' },
-            'k': { emoji: '🔑', nombre: 'Lanzallaves', poder: 'Proyectil Llave', tecla: 'K' },
-            'l': { emoji: '⚡', nombre: 'Rayo Eléctrico', poder: 'Proyectil Rayo', tecla: 'L' },
-            'm': { emoji: '🍄', nombre: 'Champiñón', poder: 'Agrandar Humano', tecla: 'M' },
-            'n': { emoji: '🎵', nombre: 'Onda Sonora', poder: 'Disparo Nota', tecla: 'N' },
-            'o': { emoji: '🍊', nombre: 'Bomba Naranja', poder: 'Proyectil Naranja', tecla: 'O' },
-            'p': { emoji: '🍕', nombre: 'Ataque Pizza', poder: 'Disparo Pizza', tecla: 'P' },
-            'q': { emoji: '🧀', nombre: 'Trampa Queso', poder: 'Disparo Queso', tecla: 'Q' },
-            'r': { emoji: '🚀', nombre: 'Cohete Propulsor', poder: 'Disparo Cohete', tecla: 'R' },
-            's': { emoji: '☀️', nombre: 'Destello Solar', poder: 'Disparo Sol', tecla: 'S' },
-            't': { emoji: '🌮', nombre: 'Ataque Taco', poder: 'Disparo Taco', tecla: 'T' },
-            'u': { emoji: '🦄', nombre: 'Arcoíris', poder: 'Magia Arcoíris', tecla: 'U' },
-            'v': { emoji: '🌋', nombre: 'Lava Volcánica', poder: 'Disparo Magma', tecla: 'V' },
-            'w': { emoji: '🌊', nombre: 'Ola Marina', poder: 'Disparo Agua', tecla: 'W' },
-            'x': { emoji: '❌', nombre: 'Explosión X', poder: 'Proyectil Cruz', tecla: 'X' },
-            'y': { emoji: '🪀', nombre: 'Yo-Yo Giratorio', poder: 'Disparo Yo-Yo', tecla: 'Y' },
-            'z': { emoji: '⚡', nombre: 'Chispa Z', poder: 'Micro Descarga', tecla: 'Z' }
+        // Estado del juego
+        let score = 0;
+        let gameOver = false;
+
+        // Configuración de la Rana
+        const frog = {
+            x: 100,
+            y: 300,
+            radius: 18,
+            targetX: 100,
+            targetY: 300,
+            isJumping: false,
+            jumpSpeed: 0.15,
+            progress: 0,
+            startX: 100,
+            startY: 300,
+            currentLilyIndex: 0
         };
 
-        const searchInput = document.getElementById('search-input');
-        const aiBox = document.getElementById('ai-box');
+        // Configuración de los Nenúfares (Lilies)
+        let lilies = [];
+        const lilyRadius = 35;
 
-        let humanoElemento = null;
-        let barraVida = null;
-        let vidaHP = 100;
-        let posx = window.innerWidth / 2;
-        let posy = window.innerHeight / 2;
-        let velocidad = 15;
-        let tamanoHumano = 60;
-        let poderesActivos = new Set();
-
-        // Generar los 200 objetos en pantalla
-        const galeria = document.getElementById('galeria-200');
-        for (let i = 1; i <= 200; i++) {
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.innerHTML = `<div class="card-emoji">📦</div><h4>Objeto #${i}</h4>`;
-            galeria.appendChild(card);
+        // Inicializar los primeros nenúfares de forma segura
+        function initLilies() {
+            lilies = [];
+            // Primer nenúfar siempre bajo la rana
+            lilies.push({ x: 100, y: 300 });
+            
+            // Generar los siguientes consecutivamente
+            for (let i = 1; i < 10; i++) {
+                spawnNextLily(i);
+            }
         }
 
-        crearHumano('🧍');
+        // Generar un nenúfar adelante con dos opciones de altura (arriba o abajo)
+        function spawnNextLily(index) {
+            const lastLily = lilies[index - 1];
+            const distanceX = 130 + Math.random() * 40; // Distancia horizontal razonable
+            const nextX = lastLily.x + distanceX;
+            
+            // Alterna o decide aleatoriamente una altura escalonada (rango 150 a 320)
+            const nextY = 150 + Math.random() * 170; 
+            
+            lilies.push({ x: nextX, y: nextY });
+        }
 
-        // Validar Palabra en el Diccionario
-        searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const palabra = searchInput.value.toLowerCase().trim();
-
-                if (!DICCIONARIO.includes(palabra)) {
-                    aiBox.textContent = `❌ IA: "${palabra}" no es válida. ¡Intenta con otra del diccionario!`;
-                    aiBox.style.color = '#ff4757';
-                    return;
+        // Control de teclado
+        window.addEventListener("keydown", (e) => {
+            if (gameOver) {
+                if (e.key === "Enter" || e.key === " ") {
+                    resetGame();
                 }
+                return;
+            }
 
-                aiBox.textContent = `✅ IA: Palabras aceptada: "${palabra}". Abriendo Editor A-Z...`;
-                aiBox.style.color = '#00fff5';
-                abrirEditorIA(palabra);
+            if (frog.isJumping) return; // Bloquear comandos en el aire
+
+            let nextIndex = -1;
+
+            if (e.key === "ArrowRight") {
+                // Buscar el nenúfar más cercano hacia la derecha
+                nextIndex = lilies.findIndex((l, idx) => idx > frog.currentLilyIndex && l.x > frog.x + 10);
+            } else if (e.key === "ArrowLeft") {
+                // Buscar el nenúfar más cercano hacia la izquierda
+                for (let i = frog.currentLilyIndex - 1; i >= 0; i--) {
+                    if (lilies[i].x < frog.x - 10) {
+                        nextIndex = i;
+                        break;
+                    }
+                }
+            }
+
+            if (nextIndex !== -1) {
+                startJump(nextIndex);
             }
         });
 
-        function abrirEditorIA(palabra) {
-            let poderesDisponibles = [];
-            for (let char of palabra) {
-                if (mapaPoderesUnicos[char] && !poderesDisponibles.includes(char)) {
-                    poderesDisponibles.push(char);
-                }
-            }
-
-            const ventanaEditor = window.open('', '_blank');
-            ventanaEditor.document.write(`
-                <!DOCTYPE html>
-                <html lang="es">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>Editor IA de Humano A-Z</title>
-                    <style>
-                        body { font-family: sans-serif; text-align: center; padding: 30px; background: #1a1a2e; color: white; }
-                        .preview { font-size: 80px; margin: 15px; }
-                        .habilidades { text-align: left; display: inline-block; background: #16213e; padding: 20px; border-radius: 10px; max-width: 400px; }
-                        button { padding: 12px 25px; background: #2ed573; color: white; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
-                    </style>
-                </head>
-                <body>
-                    <h2>🤖 Editor de Habilidades para "${palabra}"</h2>
-                    <div class="preview">🧍</div>
-                    
-                    <div class="habilidades">
-                        <h4>⚡ Poderes Únicos Activos (A-Z):</h4>
-                        <div id="lista"></div>
-                    </div><br><br>
-
-                    <button onclick="enviar()">¡Usar Poderes en el Humano! (ENTER)</button>
-
-                    <script>
-                        const poderes = ${JSON.stringify(mapaPoderesUnicos)};
-                        const disponibles = ${JSON.stringify(poderesDisponibles)};
-                        const contenedor = document.getElementById('lista');
-
-                        disponibles.forEach(letra => {
-                            const p = poderes[letra];
-                            contenedor.innerHTML += \`
-                                <label>
-                                    <input type="checkbox" class="chk" value="\${letra}" checked> 
-                                    \${p.emoji} <b>\${p.nombre}</b> (Tecla \${p.tecla})
-                                </label><br>
-                            \`;
-                        });
-
-                        function enviar() {
-                            const sel = [];
-                            document.querySelectorAll('.chk:checked').forEach(c => sel.push(c.value));
-                            if (window.opener) {
-                                window.opener.postMessage({ tipo: 'ACTUALIZAR_HUMANO', poderes: sel }, '*');
-                                window.close();
-                            }
-                        }
-                        window.addEventListener('keydown', (e) => { if(e.key === 'Enter') enviar(); });
-                    <\/script>
-                </body>
-                </html>
-            `);
+        function startJump(targetIndex) {
+            frog.startX = frog.x;
+            frog.startY = frog.y;
+            frog.targetX = lilies[targetIndex].x;
+            frog.targetY = lilies[targetIndex].y;
+            frog.targetLilyIndex = targetIndex;
+            frog.progress = 0;
+            frog.isJumping = true;
         }
 
-        window.addEventListener('message', function(event) {
-            if (event.data && event.data.tipo === 'ACTUALIZAR_HUMANO') {
-                poderesActivos = new Set(event.data.poderes);
-                aiBox.textContent = `🤖 IA: ¡Humano cargado con ${poderesActivos.size} poderes únicos!`;
-            }
-        });
-
-        function crearHumano(emoji) {
-            if (humanoElemento) humanoElemento.remove();
-
-            humanoElemento = document.createElement('div');
-            humanoElemento.id = 'humano-player';
-
-            const containerBar = document.createElement('div');
-            containerBar.className = 'health-bar-container';
-            barraVida = document.createElement('div');
-            barraVida.className = 'health-bar';
-            containerBar.appendChild(barraVida);
-
-            const avatar = document.createElement('div');
-            avatar.textContent = emoji;
-
-            humanoElemento.appendChild(containerBar);
-            humanoElemento.appendChild(avatar);
-            document.body.appendChild(humanoElemento);
-            actualizarPosicion();
+        function resetGame() {
+            score = 0;
+            gameOver = false;
+            frog.x = 100;
+            frog.y = 300;
+            frog.targetX = 100;
+            frog.targetY = 300;
+            frog.currentLilyIndex = 0;
+            frog.isJumping = false;
+            initLilies();
         }
 
-        function actualizarPosicion() {
-            if (humanoElemento) {
-                humanoElemento.style.left = posx + 'px';
-                humanoElemento.style.top = posy + 'px';
-                humanoElemento.style.fontSize = tamanoHumano + 'px';
-                interactuarConFutbol();
-            }
-        }
+        // Actualizar físicas y posiciones
+        function update() {
+            if (gameOver) return;
 
-        function interactuarConFutbol() {
-            const balon = document.getElementById('balon');
-            const rectBalon = balon.getBoundingClientRect();
-            if (Math.abs(posx - rectBalon.left) < 50 && Math.abs(posy - rectBalon.top) < 50) {
-                balon.style.left = (rectBalon.left + (posx < rectBalon.left ? 30 : -30)) + 'px';
-            }
-        }
-
-        function dispararProyectil(emoji) {
-            const p = document.createElement('div');
-            p.textContent = emoji;
-            p.className = 'proyectil-animado';
-            p.style.left = (posx + 15) + 'px';
-            p.style.top = (posy - 20) + 'px';
-            document.body.appendChild(p);
-            setTimeout(() => p.remove(), 500);
-        }
-
-        // CONTROL DE LAS 26 LETRAS COMPLETO
-        window.addEventListener('keydown', function(e) {
-            if (document.activeElement === searchInput || !humanoElemento) return;
-
-            const tecla = e.key.toLowerCase();
-            humanoElemento.classList.add('walking');
-            setTimeout(() => humanoElemento.classList.remove('walking'), 300);
-
-            // Mapeo completo de activación de proyectiles y poderes A-Z
-            if (mapaPoderesUnicos[tecla] && poderesActivos.has(tecla)) {
-                const pod = mapaPoderesUnicos[tecla];
+            if (frog.isJumping) {
+                frog.progress += frog.jumpSpeed;
                 
-                // Poderes con disparo directo
-                if (['b','e','f','i','k','l','n','o','p','q','r','s','t','u','v','w','x','y','z'].includes(tecla)) {
-                    dispararProyectil(pod.emoji);
-                }
-
-                // Poder M: Agrandar
-                if (tecla === 'm') {
-                    tamanoHumano = tamanoHumano === 60 ? 100 : 60;
-                    actualizarPosicion();
-                }
-
-                // Poder D / A: Curación y Escudo
-                if (tecla === 'd' || tecla === 'a') {
-                    vidaHP = Math.min(100, vidaHP + 15);
-                    barraVida.style.width = vidaHP + '%';
-                }
-
-                // Poder H: Teletransporte
-                if (tecla === 'h') {
-                    posx = Math.random() * (window.innerWidth - 100);
-                    posy = Math.random() * (window.innerHeight - 100);
-                    actualizarPosicion();
+                if (frog.progress >= 1) {
+                    // Terminar el salto
+                    frog.x = frog.targetX;
+                    frog.y = frog.targetY;
+                    frog.isJumping = false;
+                    
+                    // Verificar si cayó en el nenúfar objetivo
+                    const targetLily = lilies[frog.targetLilyIndex];
+                    const dist = Math.hypot(frog.x - targetLily.x, frog.y - targetLily.y);
+                    
+                    if (dist < lilyRadius) {
+                        frog.currentLilyIndex = frog.targetLilyIndex;
+                        if (frog.currentLilyIndex > score) {
+                            score = frog.currentLilyIndex;
+                        }
+                        
+                        // Añadir más nenúfares si nos acercamos al final
+                        if (frog.currentLilyIndex >= lilies.length - 4) {
+                            spawnNextLily(lilies.length);
+                        }
+                    } else {
+                        gameOver = true; // Se ahogó
+                    }
+                } else {
+                    // Interpolación lineal para X
+                    frog.x = frog.startX + (frog.targetX - frog.startX) * frog.progress;
+                    // Parábola matemática para simular el arco del salto en Y
+                    const jumpHeight = 80; 
+                    const baseLinesY = frog.startY + (frog.targetY - frog.startY) * frog.progress;
+                    frog.y = baseLinesY - Math.sin(frog.progress * Math.PI) * jumpHeight;
                 }
             }
 
-            // Súper Salto (Espacio con poder G)
-            if (e.key === ' ' && poderesActivos.has('g')) {
-                e.preventDefault();
-                posy -= 100;
-                actualizarPosicion();
-                setTimeout(() => { posy += 100; actualizarPosicion(); }, 300);
+            // Desplazamiento de cámara suave para seguir a la rana hacia la derecha
+            const targetCameraX = frog.x - 150;
+            if (targetCameraX > 0) {
+                // Mueve el escenario hacia atrás de forma fluida
+                ctx.translate(- (targetCameraX * 0.1), 0);
+                // Ajustamos las posiciones globales para mantener el renderizado relativo limpio
+                lilies.forEach(l => l.x -= targetCameraX * 0.1);
+                frog.x -= targetCameraX * 0.1;
+                frog.startX -= targetCameraX * 0.1;
+                frog.targetX -= targetCameraX * 0.1;
             }
 
-            // Movimiento + Nitro Lateral (Poder C)
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                e.preventDefault();
-                let v = velocidad;
-                if (poderesActivos.has('j')) v *= 1.8; // Turbo J
-                if (poderesActivos.has('c') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) v *= 2.2; // Nitro C
-
-                switch (e.key) {
-                    case 'ArrowUp': posy -= v; break;
-                    case 'ArrowDown': posy += v; break;
-                    case 'ArrowLeft': posx -= v; break;
-                    case 'ArrowRight': posx += v; break;
-                }
-                actualizarPosicion();
+            // Condición de derrota si te quedas muy atrás de la pantalla izquierda
+            if (frog.x + frog.radius < 0) {
+                gameOver = true;
             }
-        });
+        }
+
+        // Dibujar elementos en el Canvas
+        function draw() {
+            // Limpiar pantalla con azul agua
+            ctx.fillStyle = "#2980b9";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Dibujar Nenúfares
+            lilies.forEach((lily) => {
+                ctx.beginPath();
+                // Dibujar círculo cortado tipo Pac-Man para que parezca nenúfar
+                ctx.arc(lily.x, lily.y, lilyRadius, 0.2 * Math.PI, 1.8 * Math.PI);
+                ctx.lineTo(lily.x, lily.y);
+                ctx.fillStyle = "#27ae60"; // Verde nenúfar
+                ctx.fill();
+                ctx.closePath();
+
+                // Detalle/Líneas del nenúfar
+                ctx.beginPath();
+                ctx.arc(lily.x, lily.y, lilyRadius, 0, 2 * Math.PI);
+                ctx.strokeStyle = "#1e8449";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.closePath();
+            });
+
+            // 2. Dibujar Rana
+            ctx.beginPath();
+            ctx.arc(frog.x, frog.y, frog.radius, 0, 2 * Math.PI);
+            ctx.fillStyle = "#2ecc71"; // Verde rana brillante
+            ctx.fill();
+            ctx.closePath();
+
+            // Ojos de la rana
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            ctx.arc(frog.x - 7, frog.y - 12, 6, 0, 2 * Math.PI);
+            ctx.arc(frog.x + 7, frog.y - 12, 6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.fillStyle = "black";
+            ctx.beginPath();
+            ctx.arc(frog.x - 7, frog.y - 12, 3, 0, 2 * Math.PI);
+            ctx.arc(frog.x + 7, frog.y - 12, 3, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Interfaz de usuario fija (Puntaje)
+            ctx.fillStyle = "white";
+            ctx.font = "bold 20px Arial";
+            ctx.fillText(`Puntuación: ${score}`, 20, 40);
+
+            // Pantalla de Game Over
+            if (gameOver) {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = "#e74c3c";
+                ctx.font = "bold 40px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText("¡TE HAS AHOGADO!", canvas.width / 2, canvas.height / 2 - 20);
+
+                ctx.fillStyle = "white";
+                ctx.font = "20px Arial";
+                ctx.fillText("Presiona ESPACIO o ENTER para reiniciar", canvas.width / 2, canvas.height / 2 + 30);
+                ctx.textAlign = "left"; // Resetear alineación
+            }
+        }
+
+        // Bucle principal del juego
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Iniciar
+        initLilies();
+        gameLoop();
     </script>
 </body>
 </html>
